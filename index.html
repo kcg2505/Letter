@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter</title>
+</head>
+<body>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { font-family: -apple-system, sans-serif; background: #bfe6ff; color: #1d3550; }
+#app {
+  display: flex; flex-direction: column;
+  height: 100dvh; max-width: 600px; margin: 0 auto; overflow: hidden;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 700' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='white' opacity='0.9'%3E%3Cellipse cx='80' cy='110' rx='50' ry='22'/%3E%3Ccircle cx='65' cy='98' r='22'/%3E%3Ccircle cx='95' cy='92' r='28'/%3E%3C/g%3E%3Cg fill='white' opacity='0.85'%3E%3Cellipse cx='320' cy='190' rx='60' ry='24'/%3E%3Ccircle cx='300' cy='176' r='24'/%3E%3Ccircle cx='338' cy='170' r='30'/%3E%3C/g%3E%3Cg fill='white' opacity='0.8'%3E%3Cellipse cx='90' cy='560' rx='70' ry='26'/%3E%3Ccircle cx='70' cy='545' r='26'/%3E%3Ccircle cx='112' cy='538' r='32'/%3E%3C/g%3E%3Cg fill='white' opacity='0.75'%3E%3Cellipse cx='330' cy='620' rx='45' ry='18'/%3E%3Ccircle cx='320' cy='610' r='18'/%3E%3Ccircle cx='345' cy='606' r='22'/%3E%3C/g%3E%3Cg fill='none' stroke='darkslategray' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M230 90 q6 -6 12 0 q6 -6 12 0'/%3E%3Cpath d='M265 70 q5 -5 10 0 q5 -5 10 0'/%3E%3Cpath d='M250 122 q4 -4 8 0 q4 -4 8 0'/%3E%3C/g%3E%3Crect x='116' y='308' width='180' height='120' rx='10' fill='steelblue' fill-opacity='0.2'/%3E%3Crect x='110' y='300' width='180' height='120' rx='10' fill='white'/%3E%3Cpath d='M114 306 L200 370 L286 306' fill='none' stroke='lightsteelblue' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M114 416 L170 362 M286 416 L230 362' stroke='lightsteelblue' stroke-opacity='0.6' stroke-width='2.5'/%3E%3Ccircle cx='200' cy='370' r='9' fill='hotpink'/%3E%3C/svg%3E") center / cover no-repeat,
+    linear-gradient(180deg, #5bb8f5 0%, #a8dcff 55%, #e6f6ff 100%);
+}
+header, footer {
+  background: rgba(255,255,255,.35);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+header { padding: 14px; border-bottom: 1px solid rgba(255,255,255,.6); }
+footer { display: flex; gap: 8px; padding: 12px; border-top: 1px solid rgba(255,255,255,.6); }
+input {
+  font-size: 16px; color: #1d3550; outline: none;
+  background: rgba(255,255,255,.75);
+  border: 1px solid rgba(255,255,255,.9);
+  transition: box-shadow .2s;
+}
+input::placeholder { color: #7a93ad; }
+input:focus { box-shadow: 0 0 0 3px rgba(60,150,230,.35); }
+header input { width: 100%; padding: 10px 14px; border-radius: 12px; }
+footer input { flex: 1; padding: 12px 16px; border-radius: 24px; }
+#log { flex: 1; overflow-y: auto; padding: 18px 14px; display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; flex-direction: column; align-items: flex-start; animation: pop .35s cubic-bezier(.2,1.4,.4,1) both; }
+.row.me { align-items: flex-end; }
+@keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.9); } to { opacity: 1; transform: none; } }
+.who { font-size: 12px; color: #2a4a6b; margin: 0 6px 4px; font-weight: 600; }
+.row.me .who { display: none; }
+.bubble {
+  max-width: 75%; padding: 10px 15px;
+  border-radius: 20px; border-top-left-radius: 6px;
+  background: rgba(255,255,255,.92); color: #1d3550;
+  font-size: 16px; line-height: 1.45; word-break: break-word;
+  box-shadow: 0 4px 14px rgba(30,80,140,.15);
+}
+.row.me .bubble {
+  background: linear-gradient(135deg, #3d9bff, #2f6fe0); color: #fff;
+  border-top-left-radius: 20px; border-top-right-radius: 6px;
+  box-shadow: 0 6px 18px rgba(47,111,224,.35);
+}
+button {
+  padding: 0 20px; border: none; border-radius: 24px;
+  background: linear-gradient(135deg, #3d9bff, #2f6fe0);
+  color: #fff; font-size: 16px; font-weight: 700;
+  box-shadow: 0 4px 14px rgba(47,111,224,.35);
+  transition: transform .1s;
+}
+button:active { transform: scale(.92); }
+</style>
+<div id="app">
+  <header>
+    <input id="name" placeholder="이름을 입력하세요">
+  </header>
+  <div id="log"></div>
+  <footer>
+    <input id="msg" placeholder="메시지 입력">
+    <button id="send">전송</button>
+  </footer>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB0Ixc1qF2iVd7BhlGjhdn2mh6_Hbn3l4c",
+  authDomain: "letter-327ab.firebaseapp.com",
+  databaseURL: "https://letter-327ab-default-rtdb.firebaseio.com",
+  projectId: "letter-327ab",
+  storageBucket: "letter-327ab.firebasestorage.app",
+  messagingSenderId: "872518340836",
+  appId: "1:872518340836:web:c201a026a95f6485479cf1"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const auth = getAuth(app);
+const chat = ref(db, "messages");
+let myId = null;
+
+signInAnonymously(auth).catch((e) => console.error("로그인 실패", e));
+
+onAuthStateChanged(auth, (user) => {
+  if (!user || myId) return;
+  myId = user.uid;
+  onChildAdded(chat, (snap) => {
+    const m = snap.val();
+    const row = document.createElement("div");
+    row.className = m.id === myId ? "row me" : "row";
+    row.innerHTML = `<span class="who"></span><div class="bubble"></div>`;
+    row.querySelector(".who").textContent = m.name;
+    row.querySelector(".bubble").textContent = m.text;
+    const log = document.getElementById("log");
+    log.appendChild(row);
+    log.scrollTop = log.scrollHeight;
+  });
+});
+
+document.getElementById("send").onclick = () => {
+  if (!myId) return;
+  const name = (document.getElementById("name").value || "익명").slice(0, 20);
+  const msg = document.getElementById("msg");
+  const text = msg.value.trim();
+  if (!text) return;
+  push(chat, { name, text: text.slice(0, 500), id: myId });
+  msg.value = "";
+};
+</script>
+</body>
+</html>
